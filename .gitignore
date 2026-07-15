@@ -1,0 +1,28 @@
+# Environments
+.env
+.env.local
+.env.*.local
+
+# Python
+venv/
+.venv/
+ENV/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.ipynb_checkpoints/
+
+# Node / Frontend dependencies
+node_modules/
+dist/
+build/
+.eslintcache
+
+# OS files
+.DS_Store
+Thumbs.db

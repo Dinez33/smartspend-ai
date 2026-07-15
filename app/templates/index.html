@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChaiPaisa | AI-Powered Indian Personal Finance Insights</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main Style CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme">
+    <!-- Background glowing orbs for premium visual depth -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
+                    <line x1="6" y1="2" x2="6" y2="4" />
+                    <line x1="10" y1="2" x2="10" y2="4" />
+                    <line x1="14" y1="2" x2="14" y2="4" />
+                </svg>
+                <h2>ChaiPaisa</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="upload-section">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <span>Upload Statement</span>
+                </a>
+                <a href="#" class="nav-item disabled" id="nav-dashboard" data-tab="dashboard-section">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item disabled" id="nav-transactions" data-tab="transactions-section">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    <span>Transactions</span>
+                </a>
+            </nav>
+
+            <div class="user-status-card">
+                <div class="status-indicator offline" id="status-dot"></div>
+                <div class="status-info">
+                    <p class="status-label">Active Session</p>
+                    <p class="status-value" id="status-text">No File Loaded</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-titles">
+                    <h1 id="page-title">Upload Bank/UPI Statement</h1>
+                    <p class="subtitle" id="page-subtitle">Start by uploading your PDF or CSV bank statements to generate AI insights.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="balance-badge hide" id="header-balance">
+                        <span class="badge-label">Available Balance</span>
+                        <span class="badge-value" id="header-balance-val">₹0.00</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab: Upload -->
+            <section id="upload-section" class="tab-content active">
+                <div class="glass-card upload-card">
+                    <div class="upload-zone" id="drop-zone">
+                        <div class="upload-icon-container">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 2v15m0-15L7 7m5-5l5 5M2 17v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h3>Drag & drop your statement here</h3>
+                        <p>Supports HDFC, ICICI, SBI, Paytm, GPay and phonePe statement PDFs/CSVs</p>
+                        <span class="btn btn-primary">Browse Files</span>
+                        <input type="file" id="file-input" accept=".pdf,.csv,.txt" style="display: none;">
+                    </div>
+                    
+                    <div class="upload-options">
+                        <div class="input-group">
+                            <label for="statement-password">PDF Password (if protected)</label>
+                            <input type="password" id="statement-password" placeholder="Enter password for HDFC/ICICI statements">
+                        </div>
+                    </div>
+                    
+                    <div class="loading-state hide" id="upload-loading">
+                        <div class="spinner"></div>
+                        <h4 id="loading-msg">Extracting transactions with pdfplumber...</h4>
+                        <p>Gemini is cleaning and structuring your transactions list.</p>
+                    </div>
+
+                    <div class="error-banner hide" id="upload-error">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <span id="error-text">Failed to parse PDF statement. Please verify password and format.</span>
+                    </div>
+                </div>
+
+                <div class="glass-card doc-guide-card">
+                    <h3>💡 Resume Showpiece Highlights</h3>
+                    <div class="resume-grid">
+                        <div class="resume-feature">
+                            <h4>Multimodal AI Parsing</h4>
+                            <p>Demonstrates parsing unstructured text chunks extracted from real PDFs into strict JSON records via Gemini schemas.</p>
+                        </div>
+                        <div class="resume-feature">
+                            <h4>Cloud Run Serverless</h4>
+                            <p>Ready to deploy in a lightweight, auto-scaling Docker container, ideal for showing production-grade cloud capabilities.</p>
+                        </div>
+                        <div class="resume-feature">
+                            <h4>Semantic Anomaly Flags</h4>
+                            <p>Flagging unusual late-night spends, subscription overlaps, and large anomalies with LLM logical inference.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Dashboard -->
+            <section id="dashboard-section" class="tab-content">
+                <!-- Cards Row -->
+                <div class="metrics-grid">
+                    <div class="glass-card metric-card credit">
+                        <div class="metric-header">
+                            <span>Total Earnings</span>
+                            <div class="metric-icon credit">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                        </div>
+                        <h2 class="metric-value" id="val-income">₹0.00</h2>
+                        <p class="metric-sub">Total credit inflows</p>
+                    </div>
+
+                    <div class="glass-card metric-card debit">
+                        <div class="metric-header">
+                            <span>Total Spend</span>
+                            <div class="metric-icon debit">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                        </div>
+                        <h2 class="metric-value" id="val-spend">₹0.00</h2>
+                        <p class="metric-sub">Total debit outflows</p>
+                    </div>
+
+                    <div class="glass-card metric-card savings">
+                        <div class="metric-header">
+                            <span>Net Savings</span>
+                            <div class="metric-icon savings">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            </div>
+                        </div>
+                        <h2 class="metric-value" id="val-savings">₹0.00</h2>
+                        <p class="metric-sub" id="val-savings-rate">Savings rate: 0%</p>
+                    </div>
+
+                    <div class="glass-card metric-card chai">
+                        <div class="metric-header">
+                            <span>Chai & Local UPI Spends</span>
+                            <div class="metric-icon chai">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <h2 class="metric-value" id="val-chai">₹0.00</h2>
+                        <p class="metric-sub" id="val-chai-count">0 UPI payments &lt; ₹100</p>
+                    </div>
+                </div>
+
+                <!-- Insights & Analysis Grid -->
+                <div class="analysis-grid">
+                    <!-- Left: Charts -->
+                    <div class="chart-column">
+                        <div class="glass-card chart-card">
+                            <h3>Category Breakdown</h3>
+                            <div class="chart-container">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: AI Remarks & Anomalies -->
+                    <div class="insights-column">
+                        <!-- Witty Remarks -->
+                        <div class="glass-card insight-quote-card">
+                            <div class="parent-avatar-badge">
+                                <span class="avatar-emoji">👨🏽‍💼</span>
+                                <div class="badge-details">
+                                    <h4>Desi Parent AI</h4>
+                                    <span>Financial Auditor</span>
+                                </div>
+                            </div>
+                            <blockquote class="parent-remark" id="val-witty-remark">
+                                "Analysis in progress... waiting for statement data."
+                            </blockquote>
+                            <div class="financial-tip-box">
+                                <strong>💡 Tip:</strong> <span id="val-financial-tip">Reduce Swiggy purchases and invest in index funds.</span>
+                            </div>
+                        </div>
+
+                        <!-- Anomalies list -->
+                        <div class="glass-card anomalies-card">
+                            <div class="card-header">
+                                <h3>Unusual Spending Anomalies</h3>
+                                <span class="anomaly-badge" id="anomaly-count">0 Flagged</span>
+                            </div>
+                            <div class="anomalies-list" id="anomalies-list-container">
+                                <div class="empty-list-placeholder">No statement parsed yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desi Context Spends (Zomato/Blinkit/Investments) -->
+                <div class="desi-grid">
+                    <div class="glass-card desi-card">
+                        <div class="desi-card-header">
+                            <span class="desi-emoji">🍔</span>
+                            <h4>Food Delivery Spend</h4>
+                        </div>
+                        <h3 id="val-desi-food">₹0.00</h3>
+                        <p>Zomato, Swiggy, and other online dining applications.</p>
+                    </div>
+                    <div class="glass-card desi-card">
+                        <div class="desi-card-header">
+                            <span class="desi-emoji">⚡</span>
+                            <h4>Quick Commerce Spend</h4>
+                        </div>
+                        <h3 id="val-desi-grocery">₹0.00</h3>
+                        <p>Blinkit, Zepto, and Instamart instant deliveries.</p>
+                    </div>
+                    <div class="glass-card desi-card">
+                        <div class="desi-card-header">
+                            <span class="desi-emoji">📈</span>
+                            <h4>Investments & Savings</h4>
+                        </div>
+                        <h3 id="val-desi-invest">₹0.00</h3>
+                        <p>Groww, Zerodha, SIP Mutual Funds, and investments.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Transactions -->
+            <section id="transactions-section" class="tab-content">
+                <div class="glass-card table-card">
+                    <div class="table-header-filters">
+                        <h3>All Transactions</h3>
+                        <div class="search-box">
+                            <input type="text" id="tx-search" placeholder="Search description or category...">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="tx-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Mode</th>
+                                    <th class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                                <tr>
+                                    <td colspan="5" class="table-empty">No transactions to display. Upload a statement first.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Chatbot Widget -->
+        <div class="chatbot-widget collapsed" id="chat-widget">
+            <button class="chat-toggle-btn" id="chat-toggle">
+                <svg class="chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <svg class="close-icon hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                <span class="badge hide" id="chat-unread-badge">1</span>
+            </button>
+            
+            <div class="chat-window">
+                <div class="chat-header">
+                    <div class="chat-bot-details">
+                        <h4>ChaiPaisa AI</h4>
+                        <span>Real-time statement analyst</span>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages-container">
+                    <div class="chat-message bot-msg">
+                        <p>Hello! I can answer questions about your uploaded bank statement. Try asking:</p>
+                        <div class="quick-question-chips">
+                            <button class="chip" onclick="askQuickQuestion('How much did I spend on food delivery?')">Food delivery spend?</button>
+                            <button class="chip" onclick="askQuickQuestion('List my UPI transfers above ₹5000')">UPI &gt; ₹5000?</button>
+                            <button class="chip" onclick="askQuickQuestion('Where was my biggest debit transaction?')">Biggest expense?</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-bar">
+                    <input type="text" id="chat-input" placeholder="Ask about your statement..." disabled>
+                    <button id="chat-send" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
