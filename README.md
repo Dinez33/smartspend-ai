@@ -1,5 +1,5 @@
-# SmartSpend AI ☕💳
-### AI-Powered Indian Personal Finance Insights & Statement Parser (Groq + React.js Edition)
+# SmartSpend AI 
+### AI-Powered Personal Finance Insights & Statement Parser (Groq + React.js Edition)
 
 **SmartSpend AI** is a resume-ready personal finance visualizer designed specifically for the Indian audience. It extracts transaction information from messy PDF/CSV bank or UPI statements (HDFC, ICICI, SBI, GPay, Paytm) and uses **Groq Llama 3.3** to structure and analyze spending habits. 
 
@@ -57,7 +57,7 @@ Ensure you have **Python 3.10+**, **Node.js (v18+)**, and a **Groq API Key** fro
 ### 2. Configure Environment variables
 Create a `.env` file in the root directory and add your Groq key:
 ```env
-# C:\Users\ALEX\.gemini\antigravity-ide\scratch\personal-finance-insight\.env
+
 GROQ_API_KEY=your_groq_api_key_here
 PORT=8000
 ```
